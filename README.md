@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Prompter
 
-## Getting Started
+A mobile-friendly teleprompter with white text on black, adjustable scroll speed and text size, a three-second countdown, pause/resume, restart, and fullscreen where supported. Portrait and landscape layouts are supported. Touch or swipe the script to pause and reposition it.
 
-First, run the development server:
+Scripts and settings save automatically in this browser’s local storage. No database, API, account, or backend. Clearing browser data removes the script; different browsers and devices have separate scripts.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Develop
+
+```sh
+npm install
+npm run dev -- --hostname 0.0.0.0
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 on your computer. On your phone, connect to the same Wi-Fi and open http://<your-computer-LAN-IP>:3000 (allow the development server through the firewall if needed).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run build
+```
 
-## Learn More
+Deploy the generated out/ directory to a static web host. No Node server is needed in production. Use HTTPS for the optional screen wake lock; browser support for wake lock and fullscreen varies.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+In reading view, Space pauses/resumes and Escape returns to editing. Switching to another tab pauses playback. The app requests that the screen stay awake while reading when supported.
