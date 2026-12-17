@@ -144,7 +144,7 @@ export default function Home() {
 
   function settings(compact = false) {
     return <div className={compact ? "settings compact" : "settings"}>
-      <label className="setting"><span><span>Scroll speed</span><output>{speed} <small>px/s</small></output></span><input aria-label="Scroll speed" type="range" min="10" max="100" value={speed} onChange={e => { setSaved(false); setSpeed(Number(e.target.value)); }} /><span className="range-labels"><span>Slower</span><span>Faster</span></span></label>
+      <label className="setting"><span><span>Scroll speed</span><output>{speed} <small>px/s</small></output></span><input aria-label="Scroll speed" type="range" min="10" max="200" value={speed} onChange={e => { setSaved(false); setSpeed(Number(e.target.value)); }} /><span className="range-labels"><span>Slower</span><span>Faster</span></span></label>
       <label className="setting"><span><span>Text size</span><output>{fontSize} <small>px</small></output></span><input aria-label="Text size" type="range" min="24" max="64" value={fontSize} onChange={e => { setSaved(false); setFontSize(Number(e.target.value)); }} /><span className="range-labels"><span>Aa</span><span className="large-aa">Aa</span></span></label>
     </div>;
   }
