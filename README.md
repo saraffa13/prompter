@@ -4,6 +4,8 @@ A mobile-friendly teleprompter with white text on black, adjustable scroll speed
 
 Scripts and settings save automatically in this browser’s local storage. No database, API, account, or backend. Clearing browser data removes the script; different browsers and devices have separate scripts.
 
+Text size ranges from 24px to 200px. Enable **One word per line** in setup or reading view to place each word on its own line while keeping the selected font size. Disable it to restore your original paragraph layout. Words wider than the screen can be scrolled horizontally. The mode saves with your other settings.
+
 ## Develop
 
 ```sh

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const KEY = "prompter.v1";
+const MAX_FONT_SIZE = 200;
 const SAMPLE = "Take a breath. Look at the lens. Be yourself.\n\nYou don’t need to memorize every word to tell a great story. You just need a little room to find your rhythm.\n\nPaste your script here, choose a comfortable pace, and let the words come to you.\n\nYour next great take starts here.";
 
 function Icon({ name }: { name: "play" | "pause" | "reset" | "expand" | "edit" | "check" }) {
@@ -20,6 +21,7 @@ export default function Home() {
   const [script, setScript] = useState("");
   const [speed, setSpeed] = useState(35);
   const [fontSize, setFontSize] = useState(36);
+  const [oneWordPerLine, setOneWordPerLine] = useState(false);
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(false);
   const [reading, setReading] = useState(false);
@@ -39,8 +41,9 @@ export default function Home() {
         if (raw) {
           const value = JSON.parse(raw);
           if (typeof value.script === "string") setScript(value.script);
-          if (typeof value.speed === "number" && Number.isFinite(value.speed)) setSpeed(Math.min(100, Math.max(10, value.speed)));
-          if (typeof value.fontSize === "number" && Number.isFinite(value.fontSize)) setFontSize(Math.min(64, Math.max(24, value.fontSize)));
+          if (typeof value.speed === "number" && Number.isFinite(value.speed)) setSpeed(Math.min(200, Math.max(10, value.speed)));
+          if (typeof value.fontSize === "number" && Number.isFinite(value.fontSize)) setFontSize(Math.min(MAX_FONT_SIZE, Math.max(24, value.fontSize)));
+          if (typeof value.oneWordPerLine === "boolean") setOneWordPerLine(value.oneWordPerLine);
         }
       } catch { setNotice("Browser storage is unavailable. Your script may not be saved."); }
       setReady(true);
@@ -52,12 +55,12 @@ export default function Home() {
     if (!ready) return;
     const timer = setTimeout(() => {
       try {
-        localStorage.setItem(KEY, JSON.stringify({ script, speed, fontSize }));
+        localStorage.setItem(KEY, JSON.stringify({ script, speed, fontSize, oneWordPerLine }));
         setSaved(true);
       } catch { setSaved(false); setNotice("Couldn’t save on this browser. Keep this page open to retain your script."); }
     }, 150);
     return () => clearTimeout(timer);
-  }, [script, speed, fontSize, ready]);
+  }, [script, speed, fontSize, oneWordPerLine, ready]);
 
   useEffect(() => {
     if (countdown === null) return;
@@ -145,16 +148,17 @@ export default function Home() {
   function settings(compact = false) {
     return <div className={compact ? "settings compact" : "settings"}>
       <label className="setting"><span><span>Scroll speed</span><output>{speed} <small>px/s</small></output></span><input aria-label="Scroll speed" type="range" min="10" max="200" value={speed} onChange={e => { setSaved(false); setSpeed(Number(e.target.value)); }} /><span className="range-labels"><span>Slower</span><span>Faster</span></span></label>
-      <label className="setting"><span><span>Text size</span><output>{fontSize} <small>px</small></output></span><input aria-label="Text size" type="range" min="24" max="64" value={fontSize} onChange={e => { setSaved(false); setFontSize(Number(e.target.value)); }} /><span className="range-labels"><span>Aa</span><span className="large-aa">Aa</span></span></label>
+      <label className="setting"><span><span>Text size</span><output>{fontSize} <small>px</small></output></span><input aria-label="Text size" type="range" min="24" max={MAX_FONT_SIZE} value={fontSize} onChange={e => { setSaved(false); setFontSize(Number(e.target.value)); }} /><span className="range-labels"><span>Aa</span><span className="large-aa">Aa</span></span></label>
+      <label className="word-mode"><input type="checkbox" checked={oneWordPerLine} onChange={e => { setSaved(false); setOneWordPerLine(e.target.checked); }} /><span>One word per line<small>Keeps your selected text size.</small></span></label>
     </div>;
   }
 
   if (reading) return <main className="reader">
     <header className="reader-header"><button className="quiet-button" onClick={() => { setPlaying(false); setCountdown(null); setReading(false); setNotice(""); }}><Icon name="edit" /> Edit script</button><span className="reader-status" aria-live="polite">{countdown !== null ? "Get ready" : finished ? "Take complete" : playing ? "Reading" : "Paused"}</span><button className="icon-button" aria-label="Toggle fullscreen" onClick={fullscreen}><Icon name="expand" /></button></header>
     <div className="reading-area">
-      <div className="reading-guide" aria-hidden="true"><span /></div>
+      <div className="reading-guide" style={{ fontSize }} aria-hidden="true"><span /></div>
       <div className="script-scroll" ref={viewport} onPointerDown={() => { setPlaying(false); setCountdown(null); }} onWheel={() => { setPlaying(false); setCountdown(null); }} onScroll={e => { const el = e.currentTarget; if (!playing) position.current = el.scrollTop; const max = el.scrollHeight - el.clientHeight; setProgress(max > 0 ? Math.min(100, el.scrollTop / max * 100) : 0); if (el.scrollTop < max - 2) setFinished(false); }}>
-        <div className="script-text" style={{ fontSize }}>{script}</div>
+        <div className={oneWordPerLine ? "script-text one-word-per-line" : "script-text"} style={{ fontSize }}>{oneWordPerLine ? script.trim().split(/\s+/u).join("\n") : script}</div>
       </div>
       {countdown !== null && <div className="countdown" aria-live="assertive"><span>{countdown}</span><p>Eyes on the camera. You’ve got this.</p></div>}
     </div>
